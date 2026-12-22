@@ -4,6 +4,7 @@ S=build/e2e-server
 M=build/run/clientProduction/config/voiceremove/models/en
 ( cd $S && (sleep 400; echo stop) | java -Xmx1G -jar server.jar nogui > server.log 2>&1 ) &
 mkdir -p $M
+printf "onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\ntutorialStep:none\nnarrator:0\n" > build/run/clientProduction/options.txt
 curl -fsSL -o build/model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip && unzip -q build/model.zip -d $M
 sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
 timeout 330 sh ./gradlew smokeClient -PsvcJar=$PWD/$S/mods/voicechat.jar > build/client.log 2>&1
