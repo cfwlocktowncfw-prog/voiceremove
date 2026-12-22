@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "voiceremove",
+  "version": "${version}",
+  "name": "Voice Remove",
+  "description": "Say a block name and remove matching blocks. Offline English and Arabic speech recognition.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.voiceremove.VoiceRemove"],
+    "client": ["dev.voiceremove.client.VoiceRemoveClient"],
+    "voicechat": ["dev.voiceremove.client.VoicechatBridge"]
+  },
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*", "voicechat": "*" }
+}
