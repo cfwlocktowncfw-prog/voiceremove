@@ -1,5 +1,6 @@
 package dev.voiceremove.client;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 import dev.voiceremove.VoiceRemove;
 import dev.voiceremove.core.Audio;
@@ -8,6 +9,8 @@ import org.vosk.Recognizer;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -45,10 +48,11 @@ final class SpeechEngine {
         }
     }
 
-    synchronized void start(String language) {
+    /** The vocabulary limits English recognition to block names; the Arabic model cannot be limited. */
+    synchronized void start(String language, List<String> vocabulary) {
         stop();
         int mine = generation;
-        thread = new Thread(() -> run(language, mine), "voiceremove-speech");
+        thread = new Thread(() -> run(language, vocabulary, mine), "voiceremove-speech");
         thread.setDaemon(true);
         thread.start();
     }
@@ -67,17 +71,24 @@ final class SpeechEngine {
         }
     }
 
+    private static String grammar(List<String> vocabulary) {
+        List<String> phrases = new ArrayList<>(vocabulary);
+        phrases.add("[unk]");                        // anything else
+        return new Gson().toJson(phrases);
+    }
+
     private static String field(String json, String name) {
         var o = JsonParser.parseString(json).getAsJsonObject();
         return o.has(name) ? o.get(name).getAsString().trim() : "";
     }
 
-    private void run(String language, int mine) {
+    private void run(String language, List<String> vocabulary, int mine) {
         try {
             status.accept("Loading speech model...");
             Path dir = findModel(Settings.DIR.resolve("models").resolve(language));
             try (Model model = new Model(dir.toString());
-                 Recognizer recognizer = new Recognizer(model, 16000f)) {
+                 Recognizer recognizer = language.equals("en") && !vocabulary.isEmpty()
+                     ? new Recognizer(model, 16000f, grammar(vocabulary)) : new Recognizer(model, 16000f)) {
                 if (generation != mine) return;
                 ready = true;
                 VoiceRemove.LOG.info("Speech model ready ({})", language);
@@ -108,6 +119,7 @@ final class SpeechEngine {
     }
 
     private void emit(String text) {
-        if (!text.isEmpty()) result.accept(text);
+        String words = text.replace("[unk]", " ").trim();
+        if (!words.isEmpty()) result.accept(words);
     }
 }

@@ -27,6 +27,15 @@ public final class BlockMatcher {
 
     public int size() { return names.size(); }
 
+    /** English phrases the recogniser should expect: block names, aliases and command words. */
+    public List<String> englishVocabulary() {
+        Set<String> words = new TreeSet<>(List.of("remove", "delete", "all", "the", "undo", "cancel", "stop"));
+        for (Set<String> source : List.of(names.keySet(), aliases.keySet())) {
+            for (String n : source) if (n.matches("[a-z ]+")) words.add(n);
+        }
+        return new ArrayList<>(words);
+    }
+
     public Optional<Match> match(String spoken) {
         String q = Text.stripCommand(Text.normalize(spoken));
         if (q.isEmpty()) return Optional.empty();

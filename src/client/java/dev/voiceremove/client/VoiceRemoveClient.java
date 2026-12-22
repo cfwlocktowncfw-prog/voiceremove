@@ -57,7 +57,7 @@ public final class VoiceRemoveClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             buildDictionary();
-            speech.start(settings.language);
+            startSpeech();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> speech.stop());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> speech.stop());
@@ -93,7 +93,11 @@ public final class VoiceRemoveClient implements ClientModInitializer {
 
     void restartSpeech() {
         settings.save();
-        speech.start(settings.language);
+        startSpeech();
+    }
+
+    private void startSpeech() {
+        speech.start(settings.language, matcher == null ? List.of() : matcher.englishVocabulary());
     }
 
     /** Names for every registered block, vanilla and modded, in English and Arabic. */

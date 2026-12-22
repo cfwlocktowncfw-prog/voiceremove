@@ -65,6 +65,7 @@ final class VoiceScreen extends Screen {
             try {
                 Settings.addAlias(p[0].trim(), p[1].trim());
                 mod.buildDictionary();
+                mod.restartSpeech();
                 alias.setValue("");
             } catch (IOException e) {
                 mod.status = "Alias not saved: " + e.getMessage();
