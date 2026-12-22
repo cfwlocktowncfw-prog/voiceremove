@@ -127,6 +127,7 @@ public final class VoiceRemoveClient implements ClientModInitializer {
         }
         if (matcher == null) return;
         var match = matcher.match(text);
+        VoiceRemove.LOG.info("Heard '{}' -> {}", text, match.map(x -> x.candidates().toString()).orElse("no block"));
         candidates = List.of();
         if (match.isEmpty()) {
             detected = "(no block matched)";

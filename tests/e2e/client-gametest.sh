@@ -10,5 +10,5 @@ SVC=$(curl -fsSG https://api.modrinth.com/v2/project/simple-voice-chat/version -
 set +e
 VR_MODEL=/tmp/vr/model VR_AUDIO=/tmp/vr/say.pcm timeout 480 xvfb-run -a sh ./gradlew runClientGameTest -PsvcVersion=$SVC > build/client.log 2>&1
 CODE=$?
-grep -E "VRTEST|Speech engine|Speech model|BUILD|went wrong|error:|Exception:|Caused by" build/client.log | head -60
+grep -E "VRTEST|Heard|CHAT|Speech engine|Speech model|BUILD|went wrong|error:|Exception:|Caused by" build/client.log | head -60
 if [ $CODE -ne 0 ] || ! grep -q "VRTEST PASSED" build/client.log; then echo "CLIENT TEST FAIL $CODE"; tail -60 build/client.log; exit 1; fi
