@@ -80,6 +80,7 @@ final class SpeechEngine {
                  Recognizer recognizer = new Recognizer(model, 16000f)) {
                 if (generation != mine) return;
                 ready = true;
+                VoiceRemove.LOG.info("Speech model ready ({})", language);
                 status.accept("Ready (" + language + "). Talk in Simple Voice Chat.");
                 boolean speaking = false;
                 while (generation == mine) {

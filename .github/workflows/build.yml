@@ -5,7 +5,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,6 +26,8 @@ jobs:
           sh tests/e2e/setup.sh
           npm install --no-save --no-package-lock mineflayer
           timeout 600 node tests/e2e/test.js
+      - name: In-game client smoke test
+        run: sh tests/e2e/client.sh
       - name: Publish download link
         env:
           GH_TOKEN: ${{ github.token }}

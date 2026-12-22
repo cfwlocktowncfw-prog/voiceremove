@@ -41,3 +41,15 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
 }
+
+// CI smoke test: the real game with the built JAR, joining the test server.
+configurations { smokeMods }
+dependencies {
+    smokeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    if (project.hasProperty("svcJar")) smokeMods files(project.property("svcJar"))
+}
+tasks.register("smokeClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(configurations.smokeMods)
+    programArgs.addAll("--quickPlayMultiplayer", "localhost:25565", "--username", "smoke")
+    useXVFB = true
+}
