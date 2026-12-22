@@ -42,14 +42,23 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// CI smoke test: the real game with the built JAR, joining the test server.
-configurations { smokeMods }
+// In-game client test (CI only): a real world, a recorded voice instead of the microphone.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "voiceremove-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+sourceSets.gametest {
+    compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+    runtimeClasspath += sourceSets.client.output
+}
 dependencies {
-    smokeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    if (project.hasProperty("svcJar")) smokeMods files(project.property("svcJar"))
+    if (project.hasProperty("svcVersion")) {
+        modLocalRuntime "maven.modrinth:simple-voice-chat:${project.property('svcVersion')}"
+    }
 }
-tasks.register("smokeClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-    mods.from(configurations.smokeMods)
-    programArgs.addAll("--quickPlayMultiplayer", "localhost:25565", "--username", "smoke")
-    useXVFB = true
-}
+repositories { maven { url = "https://api.modrinth.com/maven" } }

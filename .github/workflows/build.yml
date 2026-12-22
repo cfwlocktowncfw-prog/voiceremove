@@ -26,8 +26,8 @@ jobs:
           sh tests/e2e/setup.sh
           npm install --no-save --no-package-lock mineflayer
           timeout 600 node tests/e2e/test.js
-      - name: In-game client smoke test
-        run: sh tests/e2e/client.sh
+      - name: In-game client test with a spoken command
+        run: sh tests/e2e/client-gametest.sh
       - name: Publish download link
         env:
           GH_TOKEN: ${{ github.token }}
