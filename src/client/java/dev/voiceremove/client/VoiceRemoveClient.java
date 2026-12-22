@@ -2,6 +2,7 @@ package dev.voiceremove.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.voiceremove.VoiceRemove;
+import dev.voiceremove.VoicechatBridge;
 import dev.voiceremove.core.BlockMatcher;
 import dev.voiceremove.core.Text;
 import net.fabricmc.api.ClientModInitializer;
@@ -24,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 public final class VoiceRemoveClient implements ClientModInitializer {
-    static VoiceRemoveClient instance;
 
     Settings settings;
     SpeechEngine speech;
@@ -36,13 +36,14 @@ public final class VoiceRemoveClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        instance = this;
         settings = Settings.load();
         Minecraft mc = Minecraft.getInstance();
         speech = new SpeechEngine(
             text -> mc.execute(() -> { if (!text.isEmpty()) { heard = text; show(); } }),
             text -> mc.execute(() -> recognised(text)),
             text -> mc.execute(() -> { status = text; show(); }));
+
+        VoicechatBridge.microphone = speech::feed;
 
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("voiceremove", "keys"));
         mic = key("mic", GLFW.GLFW_KEY_K, category);
